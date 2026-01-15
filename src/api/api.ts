@@ -1,39 +1,42 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 export interface ITodo {
-  status: boolean;
-  name: string;
   id: string;
+  name: string;
+  status: boolean;
 }
+
+type CreateTodoDto = Pick<ITodo, "name" | "status">;
+type UpdateTodoDto = Partial<Pick<ITodo, "name" | "status">>;
 
 export const todoApi = createApi({
   reducerPath: "todoApi",
   baseQuery: fetchBaseQuery({
     baseUrl: "https://68c81b905d8d9f5147345274.mockapi.io/",
   }),
-  tagTypes: ["Student"],
+  tagTypes: ["Todo"],
   endpoints: (builder) => ({
     getTodo: builder.query<ITodo[], void>({
       query: () => "students",
-      providesTags: ["Student"],
+      providesTags: ["Todo"],
     }),
 
-    addTodo: builder.mutation<ITodo, Partial<ITodo>>({
+    addTodo: builder.mutation<ITodo, CreateTodoDto>({
       query: (body) => ({
         url: "students",
         method: "POST",
         body,
       }),
-      invalidatesTags: ["Student"],
+      invalidatesTags: ["Todo"],
     }),
 
-    editTodo: builder.mutation<ITodo, { id: string; name: string }>({
-      query: ({ id, name }) => ({
+    editTodo: builder.mutation<ITodo, { id: string; body: UpdateTodoDto }>({
+      query: ({ id, body }) => ({
         url: `students/${id}`,
         method: "PUT",
-        body: { name },
+        body,
       }),
-      invalidatesTags: ["Student"],
+      invalidatesTags: ["Todo"],
     }),
 
     deleteTodo: builder.mutation<void, string>({
@@ -41,7 +44,7 @@ export const todoApi = createApi({
         url: `students/${id}`,
         method: "DELETE",
       }),
-      invalidatesTags: ["Student"],
+      invalidatesTags: ["Todo"],
     }),
   }),
 });
