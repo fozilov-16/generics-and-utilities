@@ -32,8 +32,16 @@ export default function Page() {
 
   const handleEdit = async () => {
     if (!activeId) return;
-    await editTodo({ id: activeId, name: editValue }).unwrap();
+
+    await editTodo({
+      id: activeId,
+      body: {
+        name: editValue,
+      },
+    }).unwrap();
+
     setIsModalOpen(false);
+    setActiveId(null);
   };
 
   const columns: ColumnsType<ITodo> = [
@@ -46,7 +54,7 @@ export default function Page() {
       title: "Status",
       dataIndex: "status",
       key: "status",
-      render: (value: boolean) => <Switch checked={value} disabled />,
+      render: (value) => <Switch checked={value} disabled />,
     },
     {
       title: "Actions",
